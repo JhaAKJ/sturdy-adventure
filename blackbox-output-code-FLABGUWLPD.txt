@@ -1,0 +1,233 @@
+import React, { useState } from "react";
+
+export default function App() {
+  const [page, setPage] = useState("hero"); // Start with hero page
+  const [lang, setLang] = useState("EN");
+  const [chatOpen, setChatOpen] = useState(false);
+
+  const text = {
+    EN: {
+      login: "Citizen Login",
+      otp: "Enter OTP",
+      dashboard: "Citizen Dashboard",
+      schemes: "Schemes",
+      grievance: "Grievance Tracker",
+      chatbot: "Ask Assistant",
+      heroTitle: "Citizens Don’t Understand Government Schemes, Grievance Processes, RTI, Hospital Rules, College Policies, or Municipal Services Because Information Is...",
+      heroSubtitle: "Scattered, Complex, and Hard to Access. Let's Simplify It!",
+      explore: "Explore Now",
+      quickAccess: "Quick Access to Topics",
+    },
+    HI: {
+      login: "नागरिक लॉगिन",
+      otp: "ओटीपी दर्ज करें",
+      dashboard: "नागरिक डैशबोर्ड",
+      schemes: "योजनाएँ",
+      grievance: "शिकायत ट्रैकर",
+      chatbot: "सहायक से पूछें",
+      heroTitle: "नागरिक सरकारी योजनाओं, शिकायत प्रक्रियाओं, आरटीआई, अस्पताल नियमों, कॉलेज नीतियों या नगरपालिका सेवाओं को नहीं समझते क्योंकि जानकारी है...",
+      heroSubtitle: "बिखरी हुई, जटिल और पहुंच में कठिन। आइए इसे सरल बनाएं!",
+      explore: "अब एक्सप्लोर करें",
+      quickAccess: "विषयों तक त्वरित पहुंच",
+    },
+  }[lang];
+
+  if (page === "hero") return <Hero text={text} onExplore={() => setPage("login")} lang={lang} setLang={setLang} />;
+  if (page === "login") return <Login text={text} onLogin={() => setPage("dashboard")} />;
+  if (page === "scheme") return <SchemeDetail onBack={() => setPage("dashboard")} />;
+  if (page === "admin") return <AdminPanel onBack={() => setPage("dashboard")} />;
+
+  return (
+    <div className="min-h-screen bg-slate-100">
+      <Header lang={lang} setLang={setLang} setPage={setPage} />
+
+      <main className="p-8">
+        <h2 className="text-3xl font-bold mb-6">Welcome, Aayush Kumar Jha</h2>
+
+        <div className="grid md:grid-cols-3 gap-6 mb-10">
+          <Stat title="Applied Schemes" value="3" />
+          <Stat title="Active Grievances" value="1" />
+          <Stat title="Languages" value="10+" />
+        </div>
+
+        {/* Quick Access Section (from HTML cards) */}
+        <section className="mb-10">
+          <Section title={text.quickAccess} />
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <TopicCard title="Government Schemes" desc="Schemes like subsidies or welfare programs are crucial but often hidden." onClick={() => setPage("scheme")} />
+            <TopicCard title="Grievance Processes" desc="Filing complaints can be a maze. Discover step-by-step guides." onClick={() => setPage("scheme")} />
+            <TopicCard title="RTI" desc="RTI empowers you to access public records. Understand the process." onClick={() => setPage("scheme")} />
+            <TopicCard title="Hospital Rules" desc="Navigating hospital policies, billing, and patient rights." onClick={() => setPage("scheme")} />
+            <TopicCard title="College Policies" desc="Admission, fees, and academic rules vary." onClick={() => setPage("scheme")} />
+            <TopicCard title="Municipal Services" desc="Water, electricity, and waste management rules." onClick={() => setPage("scheme")} />
+          </div>
+        </section>
+
+        <section>
+          <Section title={text.grievance} />
+          <div className="bg-white p-6 rounded-xl shadow">
+            <p><b>ID:</b> GRV-2026-221</p>
+            <p><b>Department:</b> Municipal Corporation</p>
+            <div className="flex gap-2 mt-3">
+              <Chip label="Filed" active />
+              <Chip label="Assigned" active />
+              <Chip label="In Progress" active />
+              <Chip label="Resolved" />
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <Footer />
+
+      <button
+        onClick={() => setChatOpen(!chatOpen)}
+        className="fixed bottom-6 right-6 bg-blue-700 text-white px-5 py-3 rounded-full shadow-lg"
+      >
+        🤖 {text.chatbot}
+      </button>
+
+      {chatOpen && <Chatbot />}
+    </div>
+  );
+}
+
+function Hero({ text, onExplore, lang, setLang }) {
+  return (
+    <div className="min-h-screen hero-bg text-white py-12 flex flex-col justify-center">
+      <div className="container mx-auto text-center px-4">
+        <h1 className="text-4xl font-bold mb-4">{text.heroTitle}</h1>
+        <p className="text-lg mb-6">{text.heroSubtitle}</p>
+        <button onClick={onExplore} className="mt-6 bg-white text-purple-600 px-6 py-3 rounded-full font-semibold hover:bg-gray-100 transition">
+          {text.explore}
+        </button>
+        <div className="mt-6">
+          <button onClick={() => setLang(lang === "EN" ? "HI" : "EN")} className="bg-white text-purple-600 px-4 py-2 rounded">
+            {lang === "EN" ? "हिंदी" : "English"}
+          </button>
+        </div>
+      </div>
+      <style jsx>{`
+        .hero-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+      `}</style>
+    </div>
+  );
+}
+
+function Header({ lang, setLang, setPage }) {
+  return (
+    <header className="flex justify-between items-center px-8 py-4 bg-gradient-to-r from-blue-900 to-teal-700 text-white">
+      <h1 className="text-xl font-semibold">Citizen Help Desk</h1>
+      <div className="flex gap-4 items-center">
+        <button onClick={() => setLang(lang === "EN" ? "HI" : "EN")} className="bg-white text-black px-3 py-1 rounded">
+          {lang === "EN" ? "हिंदी" : "English"}
+        </button>
+        <button onClick={() => setPage("admin")} className="underline">Admin</button>
+      </div>
+    </header>
+  );
+}
+
+function Login({ text, onLogin }) {
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-900 to-teal-700">
+      <div className="bg-white p-8 rounded-xl shadow-xl w-80">
+        <h2 className="text-2xl font-bold mb-4">{text.login}</h2>
+        <input className="w-full border p-2 mb-3" placeholder="Mobile Number" />
+        <input className="w-full border p-2 mb-4" placeholder={text.otp} />
+        <button onClick={onLogin} className="w-full bg-blue-700 text-white py-2 rounded">Login</button>
+      </div>
+    </div>
+  );
+}
+
+function SchemeDetail({ onBack }) {
+  return (
+    <div className="min-h-screen bg-slate-100 p-8">
+      <button onClick={onBack} className="mb-4 underline">← Back</button>
+      <div className="bg-white p-8 rounded-xl shadow">
+        <h2 className="text-2xl font-bold mb-2">PM Awas Yojana</h2>
+        <p className="mb-2">Housing support for economically weaker sections.</p>
+        <ul className="list-disc ml-6 mb-4 text-sm">
+          <li>Eligibility: Income below ₹6 LPA</li>
+          <li>Documents: Aadhaar, Income Certificate</li>
+          <li>Benefit: Financial housing assistance</li>
+        </ul>
+        <button className="bg-green-600 text-white px-4 py-2 rounded">Apply / Track</button>
+      </div>
+    </div>
+  );
+}
+
+function AdminPanel({ onBack }) {
+  return (
+    <div className="min-h-screen bg-slate-100 p-8">
+      <button onClick={onBack} className="mb-4 underline">← Back</button>
+      <h2 className="text-2xl font-bold mb-6">Admin Dashboard</h2>
+      <div className="grid md:grid-cols-3 gap-6">
+        <Stat title="Total Users" value="12,450" />
+        <Stat title="Open Grievances" value="1,204" />
+        <Stat title="Schemes" value="1,032" />
+      </div>
+    </div>
+  );
+}
+
+function Chatbot() {
+  return (
+    <div className="fixed bottom-24 right-6 w-80 bg-white rounded-xl shadow-xl">
+      <div className="p-3 bg-blue-700 text-white rounded-t-xl">Government Assistant</div>
+      <div className="p-3 text-sm text-gray-600 h-40">Ask: How to file RTI?</div>
+      <input className="border-t w-full p-2 text-sm" placeholder="Type your question..." />
+    </div>
+  );
+}
+
+function Footer() {
+  return (
+    <footer className="bg-gray-800 text-white py-6">
+      <div className="container mx-auto text-center">
+        <p>&copy; 2023 Citizen's Guide. Designed with Canva-inspired elements. Powered by Tailwind CSS.</p>
+      </div>
+    </footer>
+  );
+}
+
+function Stat({ title, value }) {
+  return (
+    <div className="bg-white p-6 rounded-xl shadow">
+      <p className="text-gray-500">{title}</p>
+      <h3 className="text-3xl font-bold">{value}</h3>
+    </div>
+  );
+}
+
+function TopicCard({ title, desc, onClick }) {
+  return (
+    <div onClick={onClick} className="card bg-white p-6 cursor-pointer hover:scale-105 transition-transform">
+      <div className="icon mb-4">
+        <svg fill="currentColor" viewBox="0 0 20 20" className="w-12 h-12 mx-auto text-blue-500">
+          <path d="M10 2L3 7v11a2 2 0 002 2h10a2 2 0 002-2V7l-7-5z"/>
+        </svg>
+      </div>
+      <h3 className="text-xl font-semibold mb-2">{title}</h3>
+      <p className="text-gray-600 mb-4">{desc}</p>
+      <button className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition">Learn More</button>
+      <style jsx>{`
+        .card { box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); border-radius: 12px; }
+      `}</style>
+    </div>
+  );
+}
+
+function Section({ title }) {
+  return <h3 className="text-xl font-semibold mb-4">{title}</h3>;
+}
+
+function Chip({ label, active }) {
+  return (
+    <span className={`px-3 py-1 rounded-full text-sm ${active ? "bg-green-600 text-white" : "bg-gray-300"}`}>
+      {label}
+    </span>
+  );
+}
